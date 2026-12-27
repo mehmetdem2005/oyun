@@ -4,6 +4,10 @@
 
 **Doğrulama sınırı** — Dağıtıma hazır sürüm iddiası yoktur. APK, cihaz çalışması, hareketten sese gecikme ve MP4 eşzamanlaması gerçek test gerektirir. Aşağıdaki komutlar test ve derleme tarifidir.
 
+## Kurulumsuz derleme
+
+[Google Colab'da APK derle](https://colab.research.google.com/github/mehmetdem2005/oyun/blob/airstrum-android/AirStrum/AirStrum.ipynb) bağlantısını açın. Ücretsiz CPU ortamında kod hücresini ▶ ile çalıştırın. SDK koşullarını okuyup kabul ediyorsanız istendiğinde **EVET** yazın. Başarı durumunda tarayıcı APK indirmeye başlar. Bu defter, dalın sonuna otomatik geçmek yerine denetlenebilir bir kaynak sürümüne sabitlenmiştir. Derleme için Google oturumu gerekir. Dosya tarayıcıda açılmazsa defteri GitHub'dan indirip Colab'a yükleyebilirsiniz.
+
 ## Kurulum
 
 Android Studio Ladybug veya daha güncel, JDK 17, SDK 35, Build Tools 35.0.0, NDK 27.2.12479018 ve CMake 3.22.1 kullanın. SDK Manager içinden gerekli sürümleri ve lisansları kurun. Android Studio'da **AirStrum** klasörünü açın. İlk derlemede Gradle bağımlılıkları ve Google'ın [Hand Landmarker modeli](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) indirilir. Uygulama kamera görüntülerini cihazda işler.
