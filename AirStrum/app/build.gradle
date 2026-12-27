@@ -2,6 +2,10 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'studio.airstrum'
     compileSdk 35
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
     ndkVersion '27.2.12479018'
     defaultConfig {
         applicationId 'studio.airstrum'
