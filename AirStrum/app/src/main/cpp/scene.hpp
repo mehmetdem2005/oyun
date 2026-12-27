@@ -50,6 +50,7 @@ struct Scene {
             vec2 xy=((center*2./screen-1.)*w+q.xy*2./screen)*vec2(1.,-1.);
             gl_Position=vec4(xy,q.z/focal,w);
             N=rot*normal;col=ink;pos=p;
+            if(ink.a>4.){gl_Position.z=-.8*w;col.a-=5.;}
         })",
         R"(#version 300 es
         precision highp float;in vec3 N,pos;in vec4 col;out vec4 frag;
@@ -60,7 +61,14 @@ struct Scene {
             float rim=pow(1.-abs(n.z),2.);
             float spec=pow(max(0.,dot(n,normalize(l+vec3(.45,.55,-1.)))),32.);
             float shade=.45+.55*max(0.,dot(n,l));
-            vec3 c=col.rgb*(shade+.15*sin(pos.x*7.+pos.y*3.))+vec3(.26,.62,.92)*rim*.65+spec*.23;
+            float shadow=0.;
+            if(pos.z>.022){
+                for(int i=0;i<2;i++){
+                    vec2 q=abs(pos.xy-vec2(.785+.133*float(i),.012))-vec2(.04,.085);
+                    shadow+=.42*(1.-smoothstep(0.,.025,length(max(q,vec2(0.)))));
+                }
+            }
+            vec3 c=col.rgb*(1.-shadow)*(shade+.15*sin(pos.x*7.+pos.y*3.))+vec3(.26,.62,.92)*rim*.65+spec*.23;
             if(col.a>0.)c=col.rgb*col.a;
             frag=vec4(c,1.);
         })");
@@ -167,8 +175,11 @@ struct Scene {
         }
         if(g.drawPick&&ms-g.seen<140){
             P q=g.pose.local(g.cursor);
-            disc(q.x,q.y,0,.013f,.002f,g.phase==4?0x37ffbd:0xffbf49,1.2f);
-            disc(q.x,q.y,-.001f,.008f,.001f,0xffffff,1);
+            // Constant screen-space center, biased depth so the pick stays visible.
+            size_t first=mesh.size();
+            disc(q.x,q.y,0,.014f,.001f,g.phase==4?0x37ffbd:0xffbf49,1.2f);
+            disc(q.x,q.y,0,.007f,.001f,0xffffff,1);
+            for(size_t i=first;i<mesh.size();i++)mesh[i].glow+=5;
         }
     }
     void draw(const Pose& p,int w,int h){

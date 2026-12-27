@@ -38,9 +38,9 @@ public final class Studio extends ComponentActivity implements GLSurfaceView.Ren
     private final float[] p={.43f,.55f,.58f,.58f,.21f,.0f,1,0,
         40,45,50,55,59,64,1.5f,1.3f,1.15f,1,.85f,.7f,
         6,0x5733be,0,.30f,0,.12f,0,0,1,90,0,0};
-    private final int[] state=new int[17];
+    private final int[] state=new int[19];
     private final String[] names={"Rock","Metal","Blues","Özel"};
-    private final String[] prompts={"Sol avuç solda, sağ pena sağda · İki eli göster","Kısa süre sabit tut","İlk uzaklığa dön","Sağ başparmakla işaret parmağını birleştir","Yeşil noktayı manyetiklerin üzerinde gezdir"};
+    private final String[] prompts={"Sol avuç solda, sağ pena sağda · İki eli göster","Penayı kapat ve sabit tut","İlk uzaklığa dön","Sağ başparmakla işaret parmağını birleştir","Yeşil noktayı manyetiklerin üzerinde gezdir"};
     private final String[] notes={"Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"};
     private Recorder recorder;
     private volatile boolean recording;
@@ -98,7 +98,7 @@ public final class Studio extends ComponentActivity implements GLSurfaceView.Ren
         put(root,top,Gravity.TOP,8);
         guide=text("",13,0xffa2ffec,0xbd101122);
         guide.setOnClickListener(v->help());put(root,guide,Gravity.TOP,57);
-        metrics=text("",11,Color.WHITE,0xce101122);metrics.setVisibility(View.GONE);
+        metrics=text("",11,Color.WHITE,0xce101122);metrics.setVisibility(View.GONE);metrics.setOnClickListener(v->apply(4));
         put(root,metrics,Gravity.BOTTOM,61);
         LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);
         button(bar,"Hizala",glass,this::align);
@@ -125,7 +125,7 @@ public final class Studio extends ComponentActivity implements GLSurfaceView.Ren
             if(state[7]!=0)tip="Tel "+state[10]+"   •   "+state[8]+" puan   ×"+state[9];
             guide.setText(state[3]==0?"Ses açılamadı · Ses çıkışını kontrol et":tip);
             game.setText(state[7]==0?"Ritim":"Bitir");
-            if(details)metrics.setText(tracker.fps+" analiz/sn   "+tracker.ms+" ms işlem   "+tracker.status+
+            if(details)metrics.setText("Vuruş "+state[17]+" · Son tel "+state[18]+" · Sıfırlamak için dokun\n"+tracker.fps+" analiz/sn   "+tracker.ms+" ms işlem   "+tracker.status+
                 "\n"+state[3]+" Hz · "+state[4]+" kare · "+(state[6]==1?"Exclusive":"Shared")+
                 " · xRun "+state[5]+" · kayıp "+state[11]+"/"+state[12]);
             guide.postDelayed(this,100);

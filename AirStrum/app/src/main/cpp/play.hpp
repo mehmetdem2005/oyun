@@ -51,7 +51,7 @@ struct Sweep {
             float y=sy(i,n);
             int s=p.y>y+.0028f?1:p.y<y-.0028f?-1:0;
             if(!s)continue;
-            if(stamp&&side[i]&&s!=side[i]&&speed>.04f&&fabsf(dy)>.00001f){
+            if(stamp&&side[i]&&s!=side[i]&&speed>.022f&&fabsf(dy)>.00001f){
                 float t=clamp((y-old.y)/dy,0.f,1.f);
                 float x=old.x+t*(p.x-old.x);
                 if(x>=.714f&&x<=1){
@@ -73,10 +73,11 @@ struct Hand {
 struct Play {
     Pose pose;
     Sweep sweep,touch;
-    int n=6,body=0,color=0,frets[6]{},score=0,combo=0,stable=0,phase=0;
+    int n=6,body=0,color=0,frets[6]{},score=0,combo=0,stable=0,phase=0,hits=0,lastString=-1;
     float notes[6]={40,45,50,55,59,64},gauge[6]={1.5,1.3,1.15,1,.85,.7};
     float sizes[2]{},baseY[6]{},intensity[6]{},tolerance=.28f;
-    P left,right,cursor,anchor;
+    P left,right,cursor,anchor,previous;
+    long long previousMs=0;
     long long lockedAt=0,last[6]{},beat=0,done=-1,seen=0;
     bool locked=false,game=false,mute=false,drawPick=false;
     int bpm=90;
@@ -90,7 +91,7 @@ struct Play {
     int target(long long ms)const{return int(((ms-beat)*bpm+30000)/60000);}
     void strike(Engine& e,int i,float strength,float x,float delay,long long ms){
         if(!e.notes.put({i,notes[i]+frets[i],strength,x,gauge[i],delay,mute||x>.96f})){e.skips++;return;}
-        last[i]=ms;intensity[i]=strength;
+        hits++;lastString=i;last[i]=ms;intensity[i]=strength;
         if(game){
             int k=target(ms);
             if(k!=done && i==k%n && std::abs(ms-beat-k*60000LL/bpm)<145){
@@ -124,6 +125,8 @@ struct Play {
             float dist=(B-A).len();
             bool still=(left-A).len()+(right-B).len()<pose.w*.038f;
             left=A;right=B;phase=1;
+            if(stable==0)anchor=(A+B)*.5f;
+            if((anchor-(A+B)*.5f).len()>.035f*pose.w || (r->p[4]-r->p[8]).len()>.58f*r->size()){stable=0;return;}
             if(dist<pose.w*.22f||dist>pose.w*.54f||fabsf(B.y-A.y)>.6f*dist||!still){stable=0;return;}
             if(++stable<11)return;
             sizes[0]=l->size();sizes[1]=r->size();
@@ -155,6 +158,12 @@ struct Play {
             phase=3;sweep.clear();return;
         }
         phase=4;
+        // Predict only the visual cursor. Sound needs a confirmed crossing.
+        if(sweep.stamp&&ms>previousMs&&ms-previousMs<85){
+            P delta=B-previous;
+            if(delta.len()<.15f*pose.w)cursor=B+delta*std::min(.32f,6.f/(ms-previousMs));
+        }
+        previous=B;previousMs=ms;
         sweep.feed(pose.local(B),ms,n,[&](int i,float a,float x,float t){strike(e,i,a,x,t,now);});
     }
 };

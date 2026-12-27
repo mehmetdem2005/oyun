@@ -22,6 +22,24 @@ int main(){
     sw.feed({.87f,-.09f},100,6,fire);sw.feed({.87f,.09f},117,6,fire);
     sw.feed({.87f,-.09f},141,6,fire);assert(hits==12);
     sw.feed({.87f,.09f},300,6,fire);assert(hits==12);
+    sw.clear();int falseHits=0;
+    for(int i=0;i<80;i++)sw.feed({.82f,i%2?.001f:-.001f},400+i*16,1,
+        [&](int,float,float,float){falseHits++;});
+    assert(!falseHits);
+    Play game;game.reset();
+    Hand left{},right{};
+    for(int i=0;i<21;i++){left.p[i]={405,340};right.p[i]={860,340};}
+    left.p[0].y=right.p[0].y=440;
+    left.p[5].x-=50;left.p[17].x+=50;right.p[5].x-=50;right.p[17].x+=50;
+    for(int i=0;i<15;i++)game.hands(engine,&left,&right,100+i*20,100+i*20);
+    assert(game.locked&&game.phase==4);
+    P center=game.pose.center;
+    right.p[8].y-=140;
+    game.hands(engine,&left,&right,440,440);assert(game.phase==3);
+    right.p[0].y+=150;
+    game.hands(engine,&left,&right,460,460);assert(game.phase==2);
+    game.hands(engine,nullptr,&right,480,480);assert(game.phase==0&&!game.hits);
+    assert((game.pose.center-center).len()==0);
     engine.prepare(48000);
     for(auto& v:engine.fx)v=.5f;
     engine.capture=true;

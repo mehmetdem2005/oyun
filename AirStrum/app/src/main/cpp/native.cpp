@@ -92,6 +92,7 @@ JNI(config)(JNIEnv* env,jclass,jfloatArray params,jint mode){
     std::lock_guard l(state);
     for(int i=0;i<8;i++)engine.fx[i]=v[i];
     for(int i=0;i<6;i++){play.notes[i]=v[8+i];play.gauge[i]=v[14+i];}
+    if(play.n!=int(v[20])){play.sweep.clear();play.touch.clear();}
     play.n=int(v[20]);play.color=int(v[21]);play.body=int(v[22]);play.tolerance=v[23];
     play.mute=v[24]>0;play.bpm=int(v[29]);
     if(mode==1){
@@ -99,6 +100,7 @@ JNI(config)(JNIEnv* env,jclass,jfloatArray params,jint mode){
         play.pose.refresh();play.sweep.clear();play.touch.clear();
     }
     if(mode==2)play.reset();
+    if(mode==4){play.hits=0;play.lastString=-1;}
     if(mode==3){
         play.game=!play.game;play.beat=nowMs();play.combo=play.score=0;play.done=-1;
     }
@@ -110,8 +112,8 @@ JNI(stats)(JNIEnv* env,jclass,jintArray arr){
     int a[]={nowMs()-play.seen<440?play.phase:0,play.stable,play.locked,stream?stream->getSampleRate():0,
         stream?stream->getBufferSizeInFrames():0,xr,stream&&stream->getSharingMode()==oboe::SharingMode::Exclusive,
         play.game,play.score,play.combo,play.target(nowMs())%play.n+1,int(engine.skips.load()),int(engine.lost.load()),
-        int(play.pose.roll*1000),int(play.pose.yaw*1000),int(play.pose.pitch*1000),int(play.pose.zoom*1000)};
-    env->SetIntArrayRegion(arr,0,17,a);
+        int(play.pose.roll*1000),int(play.pose.yaw*1000),int(play.pose.pitch*1000),int(play.pose.zoom*1000),play.hits,play.lastString+1};
+    env->SetIntArrayRegion(arr,0,19,a);
 }
 JNI(capture)(JNIEnv*,jclass,jboolean start){
     if(start){
