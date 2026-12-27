@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'studio.airstrum'
+    compileSdk 35
+    ndkVersion '27.2.12479018'
+    defaultConfig {
+        applicationId 'studio.airstrum'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a','x86_64' }
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON' } }
+    }
+    buildFeatures { prefab true }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    androidResources { noCompress += 'task' }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir("handAssets")
+}
+dependencies {
+    implementation 'com.google.oboe:oboe:1.9.3'
+    implementation 'com.google.mediapipe:tasks-vision:0.10.21'
+    implementation 'androidx.camera:camera-camera2:1.4.2'
+    implementation 'androidx.camera:camera-lifecycle:1.4.2'
+    implementation 'androidx.activity:activity:1.9.3'
+}
+def model = layout.buildDirectory.file("handAssets/hand.task")
+tasks.register('getHandModel') {
+    outputs.file(model)
+    doLast {
+        def file=model.get().asFile
+        file.parentFile.mkdirs()
+        def tmp=new File(file.parentFile,"download.tmp")
+        new URL('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task').withInputStream { s -> tmp.withOutputStream {it << s} }
+        assert tmp.length()>6000000
+        java.nio.file.Files.move(tmp.toPath(),file.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+preBuild.dependsOn getHandModel
+tasks.configureEach { t -> if(t.name.matches("merge.*Assets")) t.dependsOn 'getHandModel' }

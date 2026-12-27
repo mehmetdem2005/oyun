@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(airstrum)
+find_package(oboe REQUIRED CONFIG)
+add_library(airstrum SHARED native.cpp)
+target_compile_features(airstrum PRIVATE cxx_std_20)
+target_compile_options(airstrum PRIVATE -O3 -Wall)
+target_link_libraries(airstrum oboe::oboe android log GLESv3 jnigraphics)
