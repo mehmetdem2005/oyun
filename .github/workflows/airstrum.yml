@@ -19,13 +19,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Verify Gradle wrapper
+        run: echo '498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - name: Core checks
         run: g++ -std=c++20 -O2 test.cpp -o check && ./check
       - run: sdkmanager 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1' 'platforms;android-35'
       - name: Build
-        run: gradle --console=plain :app:assembleDebug
+        run: ./gradlew --console=plain :app:assembleDebug
       - name: Verify
         run: |
           cd app/build/outputs/apk/debug
