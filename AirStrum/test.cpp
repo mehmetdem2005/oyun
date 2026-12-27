@@ -1,3 +1,4 @@
+#include "app/src/main/cpp/play.hpp"
 #include "app/src/main/cpp/audio.hpp"
 #include <cstdio>
 using namespace air;
@@ -11,6 +12,16 @@ int main(){
     int t;
     for(int i=0;i<4;i++)assert(q.get(t)&&t==i);
     assert(!q.get(t));
+    Pose p;p.yaw=.31f;p.pitch=-.34f;p.roll=.28f;p.refresh();
+    for(int i=0;i<=22;i++)for(int s=0;s<6;s++){
+        P q{fretX(i),sy(s,6)};
+        assert((p.local(p.project(q.x,q.y))-q).len()<1e-5);
+    }
+    Sweep sw;int hits=0;
+    auto fire=[&](int i,float,float,float){assert(i==(hits<6?hits:11-hits));hits++;};
+    sw.feed({.87f,-.09f},100,6,fire);sw.feed({.87f,.09f},117,6,fire);
+    sw.feed({.87f,-.09f},141,6,fire);assert(hits==12);
+    sw.feed({.87f,.09f},300,6,fire);assert(hits==12);
     engine.prepare(48000);
     for(auto& v:engine.fx)v=.5f;
     engine.capture=true;
